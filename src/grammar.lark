@@ -1,0 +1,31 @@
+// Grammar for the teaching config language (variant 7).
+// Numbers are floats only, arrays use the "'(" marker, expressions
+// are prefix binary forms. Comments: NB. and block comments.
+
+start: item*
+
+item: NAME ":" value
+
+?value: NUMBER -> number
+      | array  -> array
+      | expr   -> expr
+
+array: APOSTROPHE "(" value* ")"
+
+expr: "^[" OP operand operand "]"
+
+operand: NUMBER -> number
+       | NAME   -> ref
+       | expr   -> expr
+
+APOSTROPHE.2: "'"
+OP.2: "+" | "mod()" | "pow()"
+NAME.1: /[A-Z]+/
+NUMBER.1: /[+-]?\d+\.\d+/
+
+COMMENT_LINE.3: /NB\.[^\n]*/
+COMMENT_BLOCK.3: /<!--[\s\S]*?-->/
+
+%ignore COMMENT_LINE
+%ignore COMMENT_BLOCK
+%ignore /\s+/
