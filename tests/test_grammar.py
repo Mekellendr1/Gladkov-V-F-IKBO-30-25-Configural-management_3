@@ -8,6 +8,7 @@ from src.parser import parse_source
 EXPECTED_ONE_DECLARATION = 1
 EXPECTED_TWO_DECLARATIONS = 2
 EXPECTED_ERROR_LINE = 2
+MIN_COLUMN = 0
 
 
 def test_empty_program_is_valid():
@@ -129,5 +130,5 @@ def test_error_carries_position_and_snippet():
         parse_source("A: 1.0\nB: ;oops")
     error = excinfo.value
     assert error.line == EXPECTED_ERROR_LINE
-    assert error.column > 0
+    assert error.column > MIN_COLUMN
     assert ";" in error.snippet

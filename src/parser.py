@@ -5,6 +5,7 @@ lark exception into LanguageLevelError carrying line, column and
 the offending source fragment.
 """
 
+from functools import lru_cache
 from pathlib import Path
 
 from lark import Lark, Tree
@@ -14,13 +15,13 @@ from lark.exceptions import (
     UnexpectedToken,
 )
 
+from src.constants import SNIPPET_MAX_LENGTH, UNKNOWN_POSITION
 from src.errors import LanguageLevelError
 
 GRAMMAR_FILENAME = "grammar.lark"
-SNIPPET_MAX_LENGTH = 40
-UNKNOWN_POSITION = 1
 
 
+@lru_cache(maxsize=None)
 def _load_parser() -> Lark:
     """Build the Lark parser from the grammar file next to this module."""
     grammar_path = Path(__file__).parent / GRAMMAR_FILENAME
