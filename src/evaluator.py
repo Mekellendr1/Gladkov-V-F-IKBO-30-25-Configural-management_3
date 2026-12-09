@@ -1,9 +1,10 @@
-"""Semantic evaluation of transformed programs.
+"""Семантическое вычисление преобразованных программ.
 
-Walks declarations in source order, keeps a constant environment,
-checks duplicate and unknown names plus operand types, and reduces
-nested prefix expressions through the operation dispatch table.
-Arithmetic failures become LanguageLevelError with position data.
+Обходит объявления в порядке исходника, ведёт окружение констант,
+проверяет повторные и неизвестные имена, а также типы операндов,
+и свёртывает вложенные префиксные выражения через таблицу
+диспетчеризации операций. Арифметические ошибки становятся
+LanguageLevelError с данными о позиции.
 """
 
 from src.ast_nodes import (
@@ -18,17 +19,17 @@ from src.operations import apply_operation
 
 
 def _error(message: str, decl: Declaration) -> LanguageLevelError:
-    """Build a semantic error pointing at the declaration site."""
+    """Создаёт семантическую ошибку с указанием на место объявления."""
     return LanguageLevelError(message, decl.line, decl.column,
                               decl.name)
 
 
 def _number_of(value, decl: Declaration) -> float:
-    """Return the float carried by a number node.
+    """Возвращает float, хранящийся в узле числа.
 
     Raises:
-        LanguageLevelError: for arrays or any non-number value used
-            as an arithmetic operand.
+        LanguageLevelError: для массивов или любых нечисловых
+            значений, используемых как арифметический операнд.
     """
     if isinstance(value, NumberValue):
         return value.value
@@ -37,7 +38,7 @@ def _number_of(value, decl: Declaration) -> float:
 
 def _resolve_operand(operand, env: dict,
                      decl: Declaration) -> float:
-    """Reduce one expression operand to a float value."""
+    """Сводит один операнд выражения к значению float."""
     if isinstance(operand, ExpressionNode):
         return _eval_expression(operand, env, decl)
     if isinstance(operand, NameRef):
@@ -50,11 +51,11 @@ def _resolve_operand(operand, env: dict,
 
 def _eval_expression(node: ExpressionNode, env: dict,
                      decl: Declaration) -> float:
-    """Evaluate a prefix binary expression recursively.
+    """Рекурсивно вычисляет префиксное бинарное выражение.
 
     Raises:
-        LanguageLevelError: on unknown operators or arithmetic
-            domain errors.
+        LanguageLevelError: при неизвестных операторах или
+            арифметических ошибках области определения.
     """
     left = _resolve_operand(node.left, env, decl)
     right = _resolve_operand(node.right, env, decl)
@@ -67,7 +68,7 @@ def _eval_expression(node: ExpressionNode, env: dict,
 
 
 def _eval_value(value, env: dict, decl: Declaration):
-    """Evaluate the value part of a declaration."""
+    """Вычисляет часть значения объявления."""
     if isinstance(value, ExpressionNode):
         return NumberValue(_eval_expression(value, env, decl))
     if isinstance(value, ArrayValue):
@@ -79,7 +80,7 @@ def _eval_value(value, env: dict, decl: Declaration):
 
 
 def _check_declaration(decl: Declaration, env: dict) -> None:
-    """Reject repeated constant names before evaluating them."""
+    """Отклоняет повторные имена констант до их вычисления."""
     if decl.name in env:
         raise _error(
             f"constant '{decl.name}' is already declared", decl
@@ -87,18 +88,19 @@ def _check_declaration(decl: Declaration, env: dict) -> None:
 
 
 def evaluate_program(declarations):
-    """Evaluate declarations and return the resolved program.
+    """Вычисляет объявления и возвращает готовую программу.
 
     Args:
-        declarations: list of Declaration nodes from the transformer.
+        declarations: список узлов Declaration от трансформера.
 
     Returns:
-        A list of Declaration objects whose values contain only
-        numbers and (possibly nested) arrays, in source order.
+        Список объектов Declaration, значения которых содержат
+        только числа и (возможно вложенные) массивы, в порядке
+        исходника.
 
     Raises:
-        LanguageLevelError: on duplicate names, unknown constants,
-            type violations or arithmetic errors.
+        LanguageLevelError: при повторных именах, неизвестных
+            константах, нарушениях типов или арифметических ошибках.
     """
     env: dict = {}
     result = []

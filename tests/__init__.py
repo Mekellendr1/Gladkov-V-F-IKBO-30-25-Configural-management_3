@@ -1,1 +1,1 @@
-"""Package tests: test suite for nb2toml."""
+"""Пакет tests: набор тестов для nb2toml."""

@@ -1,4 +1,4 @@
-"""Tests for arithmetic operations and the program evaluator."""
+"""Тесты арифметических операций и вычислителя программы."""
 
 import pytest
 
@@ -48,23 +48,23 @@ EXPONENT_THREE = 3.0
 
 
 def evaluate(source: str):
-    """Parse, transform and evaluate a program in one call."""
+    """Разбирает, преобразует и вычисляет программу за один вызов."""
     declarations = transform_program(parse_source(source))
     return evaluate_result(declarations)
 
 
 def evaluate_result(declarations):
-    """Run the evaluator on already transformed declarations."""
+    """Запускает вычислитель на уже преобразованных объявлениях."""
     return evaluate_program(declarations)
 
 
 def value_of(result, index: int):
-    """Return the plain Python value of the given declaration."""
+    """Возвращает обычное значение Python указанного объявления."""
     return unwrap(result[index].value)
 
 
 def unwrap(node):
-    """Convert value nodes back to plain Python structures."""
+    """Преобразует узлы значений обратно в обычные структуры Python."""
     if isinstance(node, NumberValue):
         return node.value
     if isinstance(node, ArrayValue):
@@ -73,17 +73,17 @@ def unwrap(node):
 
 
 def test_add_returns_float_sum():
-    """Addition of two floats returns their sum."""
+    """Сложение двух float возвращает их сумму."""
     assert add(EXPECTED_SUM - HUNDRED, HUNDRED) == EXPECTED_SUM
 
 
 def test_add_handles_negative_operands():
-    """Addition works with signed operands."""
+    """Сложение работает со знаковыми операндами."""
     assert add(EXPECTED_NEGATIVE_SUM, 2.0) == EXPECTED_SIGNED_SUM
 
 
 def test_mod_follows_sign_of_dividend():
-    """Modulo is math.fmod: sign follows the dividend."""
+    """Остаток — это math.fmod: знак следует за делимым."""
     assert mod(HUNDRED + 1.0, HUNDRED) == EXPECTED_MOD_POSITIVE
     assert mod(-(HUNDRED + 2.0), HUNDRED) == (
         EXPECTED_MOD_NEGATIVE_DIVIDEND
@@ -91,30 +91,30 @@ def test_mod_follows_sign_of_dividend():
 
 
 def test_mod_by_zero_is_error():
-    """Division by zero in modulo raises ValueError."""
+    """Деление на ноль в остатке возбуждает ValueError."""
     with pytest.raises(ValueError):
         mod(EXPECTED_SUM, EXPECTED_ZERO)
 
 
 def test_power_matches_math_pow():
-    """Power returns the float exponentiation result."""
+    """Степень возвращает результат возведения float."""
     assert power(EXPECTED_X, EXPONENT_THREE) == EXPECTED_POWER
 
 
 def test_power_domain_error_is_reported():
-    """Negative base with fractional exponent raises ValueError."""
+    """Отрицательное основание с дробным показателем даёт ValueError."""
     with pytest.raises(ValueError):
         power(-4.0, 0.5)
 
 
 def test_power_overflow_is_reported():
-    """Huge results are rejected instead of becoming infinity."""
+    """Огромные результаты отклоняются вместо превращения в бесконечность."""
     with pytest.raises(ValueError):
         power(OVERFLOW_BASE, OVERFLOW_EXPONENT)
 
 
 def test_apply_operation_dispatches_all_three():
-    """The dispatch table routes every registered operator."""
+    """Таблица диспетчеризации вызывает каждый зарегистрированный оператор."""
     assert apply_operation("+", 2.0, 5.0) == EXPECTED_SUM
     assert apply_operation("mod()", 101.0, 100.0) == (
         EXPECTED_MOD_POSITIVE
@@ -123,14 +123,14 @@ def test_apply_operation_dispatches_all_three():
 
 
 def test_evaluate_plain_numbers():
-    """Declarations without expressions keep their values."""
+    """Объявления без выражений сохраняют свои значения."""
     result = evaluate("A: 1.5\nB: -2.5")
     assert value_of(result, 0) == EXPECTED_PLAIN_FIRST
     assert value_of(result, 1) == EXPECTED_PLAIN_SECOND
 
 
 def test_evaluate_all_operators():
-    """Each operator computes its documented result."""
+    """Каждый оператор вычисляет свой документированный результат."""
     result = evaluate(
         "S: ^[+ 2.0 5.0]\nM: ^[mod() 101.0 100.0]\n"
         "P: ^[pow() 2.0 3.0]"
@@ -141,7 +141,7 @@ def test_evaluate_all_operators():
 
 
 def test_evaluate_nested_expressions():
-    """Nested prefix expressions reduce innermost first."""
+    """Вложенные префиксные выражения свёртываются от внутренних."""
     result = evaluate(NESTED_EXPR_SOURCE)
     assert value_of(result, 0) == EXPECTED_X
     assert value_of(result, 1) == EXPECTED_Y
@@ -149,82 +149,82 @@ def test_evaluate_nested_expressions():
 
 
 def test_add_overflow_is_rejected():
-    """Sum beyond the safe range raises a ValueError."""
+    """Сумма за пределами безопасного диапазона даёт ValueError."""
     with pytest.raises(ValueError):
         add(BIG_OPERAND, BIG_OPERAND)
 
 
 def test_evaluate_constant_references():
-    """Operands may reference previously declared constants."""
+    """Операнды могут ссылаться на ранее объявленные константы."""
     result = evaluate("X: 4.0\nY: ^[+ X X]\nZ: ^[mod() Y 3.0]")
     assert value_of(result, 1) == EXPECTED_REFERENCE_SUM
     assert value_of(result, 2) == EXPECTED_REFERENCE_MOD
 
 
 def test_evaluate_arrays_with_expressions_inside():
-    """Expressions inside arrays are evaluated, nesting kept."""
+    """Выражения внутри массивов вычисляются, вложенность сохраняется."""
     result = evaluate("A: '( 1.0 ^[+ 2.0 3.0] '( 4.0))")
     assert value_of(result, 0) == EXPECTED_NESTED_VALUES
 
 
 def test_duplicate_declaration_is_error():
-    """Redeclaring a constant name is rejected."""
+    """Повторное объявление имени константы отклоняется."""
     with pytest.raises(LanguageLevelError) as info:
         evaluate(DUP_DECLARATION_SOURCE)
     assert "already declared" in info.value.message
 
 
 def test_unknown_constant_is_error():
-    """Referencing an undeclared name is rejected."""
+    """Ссылка на необъявленное имя отклоняется."""
     with pytest.raises(LanguageLevelError) as info:
         evaluate(UNKNOWN_CONST_SOURCE)
     assert "unknown constant 'C'" in info.value.message
 
 
 def test_forward_reference_is_error():
-    """Constants must be declared before they are used."""
+    """Константы должны быть объявлены до использования."""
     with pytest.raises(LanguageLevelError) as info:
         evaluate(FORWARD_REF_SOURCE)
     assert "unknown constant 'B'" in info.value.message
 
 
 def test_array_in_arithmetic_is_type_error():
-    """A constant holding an array cannot be an operand."""
+    """Константа, хранящая массив, не может быть операндом."""
     with pytest.raises(LanguageLevelError) as info:
         evaluate(ARRAY_IN_MATH_SOURCE)
     assert "needs numbers" in info.value.message
 
 
 def test_nested_array_in_arithmetic_is_type_error():
-    """The array type check also covers nested array values."""
+    """Проверка типа массива также охватывает вложенные массивы."""
     with pytest.raises(LanguageLevelError) as info:
         evaluate(NESTED_ARRAY_MATH_SOURCE)
     assert "needs numbers" in info.value.message
 
 
 def test_mod_by_zero_reported_as_language_error():
-    """Arithmetic failure becomes LanguageLevelError."""
+    """Арифметическая ошибка становится LanguageLevelError."""
     with pytest.raises(LanguageLevelError) as info:
         evaluate(MOD_BY_ZERO_SOURCE)
     assert "modulo by zero" in info.value.message
 
 
 def test_pow_domain_error_reported_as_language_error():
-    """Domain errors of pow surface as LanguageLevelError."""
+    """Ошибки области определения pow проявляются как LanguageLevelError."""
     with pytest.raises(LanguageLevelError) as info:
         evaluate(POW_DOMAIN_SOURCE)
     assert "domain error" in info.value.message
 
 
 def test_pow_overflow_reported_as_language_error():
-    """Overflow of pow surfaces as LanguageLevelError."""
+    """Переполнение pow проявляется как LanguageLevelError."""
     with pytest.raises(LanguageLevelError) as info:
         evaluate(POW_OVERFLOW_SOURCE)
     assert "overflows" in info.value.message
 
 
 def test_semantic_error_carries_position():
-    """Semantic errors point at the line of the declaration."""
+    """Семантические ошибки указывают на строку объявления."""
     with pytest.raises(LanguageLevelError) as info:
         evaluate(UNKNOWN_CONST_SOURCE)
     assert info.value.line == EXPECTED_ERROR_LINE

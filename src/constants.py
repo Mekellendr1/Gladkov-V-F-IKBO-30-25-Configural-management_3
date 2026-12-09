@@ -1,8 +1,8 @@
-"""Named numeric constants and process exit codes.
+"""Именованные числовые константы и коды завершения процесса.
 
-Every number used in comparisons, arithmetic guards or CLI return
-codes lives here; source modules must not carry bare numeric
-literals in logic.
+Все числа, используемые в сравнениях, проверках арифметики или
+кодах возврата CLI, хранятся здесь; исходные модули не должны
+содержать голые числовые литералы в логике.
 """
 
 ZERO = 0.0

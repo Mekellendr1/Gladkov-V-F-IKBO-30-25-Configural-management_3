@@ -1,4 +1,4 @@
-"""Tests for the parse tree to declaration transformer."""
+"""Тесты трансформера дерева разбора в объявления."""
 
 from src.ast_nodes import (
     ArrayValue,
@@ -21,67 +21,67 @@ SINGLE_ELEMENT_LENGTH = 1
 
 
 def number(value: float) -> NumberValue:
-    """Return a NumberValue node with the given float payload."""
+    """Возвращает узел NumberValue с заданным значением float."""
     return NumberValue(value)
 
 
 def array(*items) -> ArrayValue:
-    """Return an ArrayValue node containing the given child nodes."""
+    """Возвращает узел ArrayValue с заданными дочерними узлами."""
     return ArrayValue(tuple(items))
 
 
 def ref(name: str) -> NameRef:
-    """Return a NameRef node pointing at the given constant name."""
+    """Возвращает узел NameRef, указывающий на заданное имя константы."""
     return NameRef(name)
 
 
 def expr(operator: str, left, right) -> ExpressionNode:
-    """Return an unevaluated binary expression node."""
+    """Возвращает невычисленный узел бинарного выражения."""
     return ExpressionNode(operator, left, right)
 
 
 def declarations(source: str):
-    """Parse and transform source text into declaration objects."""
+    """Разбирает и преобразует исходный текст в объекты объявлений."""
     return transform_program(parse_source(source))
 
 
 def single(source: str) -> Declaration:
-    """Transform a one-line program and return its declaration."""
+    """Преобразует однострочную программу и возвращает её объявление."""
     items = declarations(source)
     assert len(items) == SINGLE_ELEMENT_LENGTH
     return items[0]
 
 
 def test_number_declaration():
-    """A plain float literal becomes a NumberValue node."""
+    """Обычный литерал float становится узлом NumberValue."""
     assert single("A: 1.0").value == number(EXPECTED_ONE)
 
 
 def test_signed_number_declaration():
-    """Signs in numeric literals are preserved by the transform."""
+    """Знаки в числовых литералах сохраняются при преобразовании."""
     assert single("A: -2.5").value == number(EXPECTED_NEGATIVE)
 
 
 def test_empty_array_is_allowed():
-    """The accepted decision allows '( ) as an empty array."""
+    """Принятое решение допускает '( ) как пустой массив."""
     assert single("A: '( )").value == array()
 
 
 def test_flat_array():
-    """A flat array keeps element order and number values."""
+    """Плоский массив сохраняет порядок элементов и значения чисел."""
     expected = array(number(EXPECTED_ONE), number(EXPECTED_TWO))
     assert single("A: '( 1.0 2.0 )").value == expected
 
 
 def test_nested_array():
-    """Nested arrays preserve their nesting structure."""
+    """Вложенные массивы сохраняют структуру вложенности."""
     inner = array(number(EXPECTED_THREE))
     outer = array(number(EXPECTED_ONE), inner)
     assert single("A: '( 1.0 '( 3.0 ) )").value == outer
 
 
 def test_deeply_nested_arrays():
-    """Several levels of array nesting stay intact."""
+    """Несколько уровней вложенности массивов остаются целыми."""
     deepest = array()
     middle = array(deepest)
     top = array(middle, number(EXPECTED_TWO))
@@ -89,7 +89,7 @@ def test_deeply_nested_arrays():
 
 
 def test_array_of_empty_arrays():
-    """Multiple empty nested arrays remain separate elements."""
+    """Несколько пустых вложенных массивов остаются раздельными."""
     first_empty = array()
     second_empty = array()
     expected = array(first_empty, second_empty)
@@ -97,52 +97,52 @@ def test_array_of_empty_arrays():
 
 
 def test_expression_stays_unevaluated():
-    """An expression value becomes an ExpressionNode, not a number."""
+    """Значение-выражение становится ExpressionNode, а не числом."""
     expected = expr("+", number(EXPECTED_ONE), number(EXPECTED_TWO))
     assert single("A: ^[+ 1.0 2.0]").value == expected
 
 
 def test_expression_with_name_reference():
-    """A NAME operand becomes a NameRef node inside the expression."""
+    """Операнд NAME становится узлом NameRef внутри выражения."""
     expected = expr("+", ref("B"), number(EXPECTED_ONE))
     assert single("A: ^[+ B 1.0]").value == expected
 
 
 def test_nested_expression_operand():
-    """A nested expression is used directly as an operand node."""
+    """Вложенное выражение используется напрямую как узел-операнд."""
     inner = expr("mod()", number(EXPECTED_TWO), number(EXPECTED_ONE))
     outer = expr("+", ref("B"), inner)
     assert single("A: ^[+ B ^[mod() 2.0 1.0]]").value == outer
 
 
 def test_multiple_declarations_keep_order():
-    """Declarations come out in source order with their own names."""
+    """Объявления выходят в порядке исходника со своими именами."""
     items = declarations("A: 1.0\nB: '( )\n")
     names = [item.name for item in items]
     assert names == ["A", "B"]
 
 
 def test_line_comment_between_items():
-    """An NB. comment between declarations does not create items."""
+    """Комментарий NB. между объявлениями не создаёт элементов."""
     items = declarations("NB. header\nA: 1.0\nNB. footer\n")
     assert len(items) == SINGLE_ELEMENT_LENGTH
 
 
 def test_comment_inside_array():
-    """Comments inside an array literal are ignored by the parser."""
+    """Комментарии внутри литерала массива игнорируются парсером."""
     source = "A: '( 1.0 NB. mid\n2.0 ) <!-- tail -->"
     expected = array(number(EXPECTED_ONE), number(EXPECTED_TWO))
     assert single(source).value == expected
 
 
 def test_block_comment_split_across_lines():
-    """A block comment spanning lines may sit anywhere whitespace can."""
+    """Блочный комментарий на несколько строк допустим везде, где пробелы."""
     source = "A: <!-- one\ntwo --> '( 1.0 )\n"
     assert single(source).value == array(number(EXPECTED_ONE))
 
 
 def test_comment_before_and_after_expression():
-    """Comments around an expression do not change its shape."""
+    """Комментарии вокруг выражения не меняют его форму."""
     source = "NB. lead\nA: ^[pow() 2.0 3.0] NB. trail\n"
     expected = expr(
         "pow()", number(EXPECTED_TWO), number(EXPECTED_THREE)
@@ -151,23 +151,23 @@ def test_comment_before_and_after_expression():
 
 
 def test_empty_program_has_no_declarations():
-    """A program of only comments yields an empty declaration list."""
+    """Программа только из комментариев даёт пустой список объявлений."""
     assert declarations("NB. nothing\n<!-- here -->\n") == []
 
 
 def test_declaration_names_are_preserved():
-    """Constant names survive the transformation unchanged."""
+    """Имена констант переживают преобразование без изменений."""
     assert single("LONGNAME: 1.0").name == "LONGNAME"
 
 
 def test_array_length_matches_elements():
-    """The transformed array has exactly as many items as written."""
+    """В преобразованном массиве ровно столько элементов, сколько записано."""
     value = single("A: '( 1.0 2.0 3.0 )").value
     assert len(value.items) == THIRD_ELEMENT + SINGLE_ELEMENT_LENGTH
 
 
 def test_nested_array_element_positions():
-    """Elements keep their positions after a nested array is parsed."""
+    """Элементы сохраняют позиции после разбора вложенного массива."""
     value = single("A: '( 1.0 '( 2.0 ) 3.0 )").value
     assert value.items[FIRST_ELEMENT] == number(EXPECTED_ONE)
     assert value.items[SECOND_ELEMENT] == array(number(EXPECTED_TWO))
@@ -175,7 +175,7 @@ def test_nested_array_element_positions():
 
 
 def test_empty_array_inside_expression_free_program():
-    """Empty arrays elsewhere than the top level also stay empty."""
+    """Пустые массивы не на верхнем уровне тоже остаются пустыми."""
     value = single("A: '( '( ) )").value
     assert len(value.items) == SINGLE_ELEMENT_LENGTH
     assert value.items[FIRST_ELEMENT].items == ()

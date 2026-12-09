@@ -1,8 +1,8 @@
-"""Thin wrapper around the Lark parser for the config language.
+"""Тонкая обёртка над парсером Lark для языка конфигураций.
 
-Loads src/grammar.lark, parses source text and converts every
-lark exception into LanguageLevelError carrying line, column and
-the offending source fragment.
+Загружает src/grammar.lark, разбирает исходный текст и превращает
+каждое исключение lark в LanguageLevelError с номером строки,
+столбца и проблемным фрагментом исходника.
 """
 
 from functools import lru_cache
@@ -23,13 +23,13 @@ GRAMMAR_FILENAME = "grammar.lark"
 
 @lru_cache(maxsize=None)
 def _load_parser() -> Lark:
-    """Build the Lark parser from the grammar file next to this module."""
+    """Создаёт парсер Lark из файла грамматики рядом с этим модулем."""
     grammar_path = Path(__file__).parent / GRAMMAR_FILENAME
     return Lark(grammar_path.read_text(encoding="utf-8"), parser="lalr")
 
 
 def _source_line(source: str, line: int) -> str:
-    """Return the text of the given one-based source line."""
+    """Возвращает текст указанной строки исходника (нумерация с 1)."""
     lines = source.splitlines()
     if 0 < line <= len(lines):
         return lines[line - 1]
@@ -37,7 +37,7 @@ def _source_line(source: str, line: int) -> str:
 
 
 def _snippet_for(error: UnexpectedInput, source: str) -> str:
-    """Extract a short fragment around the error position."""
+    """Извлекает короткий фрагмент вокруг позиции ошибки."""
     position = getattr(error, "pos_in_stream", None)
     if position is None or not (0 <= position < len(source)):
         return _source_line(source, getattr(error, "line", UNKNOWN_POSITION))
@@ -48,7 +48,7 @@ def _snippet_for(error: UnexpectedInput, source: str) -> str:
 def _to_language_error(
     error: UnexpectedInput, source: str
 ) -> LanguageLevelError:
-    """Convert a lark parse error into our LanguageLevelError."""
+    """Преобразует ошибку разбора lark в наш LanguageLevelError."""
     line = getattr(error, "line", UNKNOWN_POSITION) or UNKNOWN_POSITION
     column = getattr(error, "column", UNKNOWN_POSITION) or UNKNOWN_POSITION
     snippet = _snippet_for(error, source)
@@ -66,17 +66,17 @@ def _to_language_error(
 
 
 def parse_source(source: str) -> Tree:
-    """Parse source text and return the syntax tree.
+    """Разбирает исходный текст и возвращает синтаксическое дерево.
 
     Args:
-        source: configuration text in the teaching language.
+        source: текст конфигурации на учебном языке.
 
     Returns:
-        The Lark parse tree for the whole program.
+        Дерево разбора Lark для всей программы.
 
     Raises:
-        LanguageLevelError: on any syntax error, with line, column
-            and the offending fragment in the message.
+        LanguageLevelError: при любой синтаксической ошибке, со
+            строкой, столбцом и проблемным фрагментом в сообщении.
     """
     try:
         return _load_parser().parse(source)

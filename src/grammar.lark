@@ -1,6 +1,6 @@
-// Grammar for the teaching config language (variant 7).
-// Numbers are floats only, arrays use the "'(" marker, expressions
-// are prefix binary forms. Comments: NB. and block comments.
+// Грамматика учебного языка конфигураций (вариант 7).
+// Числа — только float, массивы используют маркер "'(", выражения
+// имеют префиксную бинарную форму. Комментарии: NB. и блочные.
 
 start: item*
 

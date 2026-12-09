@@ -1,1 +1,1 @@
-"""Package src: nb2toml transpiler modules."""
+"""Пакет src: модули транспилятора nb2toml."""

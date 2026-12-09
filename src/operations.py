@@ -1,9 +1,9 @@
-"""Arithmetic operations of the config language.
+"""Арифметические операции языка конфигураций.
 
-One function per operation; dispatch happens through a module-level
-dictionary instead of if-chains. Domain errors and overflow are
-reported as ValueError so the evaluator can turn them into
-LanguageLevelError with position information.
+По одной функции на операцию; диспетчеризация идёт через словарь
+уровня модуля вместо цепочек if. Ошибки области определения и
+переполнение сообщаются как ValueError, чтобы вычислитель мог
+превратить их в LanguageLevelError с информацией о позиции.
 """
 
 import math
@@ -18,10 +18,10 @@ from src.constants import (
 
 
 def add(left: float, right: float) -> float:
-    """Return the floating point sum of the two operands.
+    """Возвращает сумму двух операндов с плавающей точкой.
 
     Raises:
-        ValueError: when the result leaves the safe numeric range.
+        ValueError: если результат выходит за безопасный диапазон.
     """
     result = left + right
     if math.isinf(result) or abs(result) > MAX_SAFE_RESULT:
@@ -30,10 +30,10 @@ def add(left: float, right: float) -> float:
 
 
 def mod(left: float, right: float) -> float:
-    """Return math.fmod of the operands (sign follows the dividend).
+    """Возвращает math.fmod операндов (знак следует за делимым).
 
     Raises:
-        ValueError: when the divisor is zero.
+        ValueError: если делитель равен нулю.
     """
     if right == ZERO:
         raise ValueError("modulo by zero")
@@ -44,11 +44,12 @@ def mod(left: float, right: float) -> float:
 
 
 def power(base: float, exponent: float) -> float:
-    """Return math.pow of the operands.
+    """Возвращает math.pow операндов.
 
     Raises:
-        ValueError: on domain errors (negative base with fractional
-            exponent) and on overflow beyond the safe range.
+        ValueError: при ошибках области определения (отрицательное
+            основание с дробным показателем) и при переполнении
+            за пределами безопасного диапазона.
     """
     try:
         result = math.pow(base, exponent)
@@ -69,10 +70,10 @@ OPERATIONS = {
 
 
 def apply_operation(operator: str, left: float, right: float) -> float:
-    """Dispatch to the binary function registered for the operator.
+    """Передаёт вызов бинарной функции, зарегистрированной для оператора.
 
     Raises:
-        KeyError: when the operator name is not registered.
+        KeyError: если имя оператора не зарегистрировано.
     """
     function = OPERATIONS[operator]
     return function(left, right)

@@ -1,8 +1,8 @@
-"""Data types for the intermediate representation of a program.
+"""Типы данных промежуточного представления программы.
 
-The transformer builds these nodes from the parse tree: literal
-values (numbers and arrays) plus unevaluated expression nodes that
-are resolved by the evaluator in a later stage.
+Трансформер строит эти узлы из дерева разбора: литеральные
+значения (числа и массивы) плюс невычисленные узлы выражений,
+которые вычислитель разрешает на более позднем этапе.
 """
 
 from dataclasses import dataclass, field
@@ -10,28 +10,28 @@ from dataclasses import dataclass, field
 
 @dataclass(frozen=True)
 class NumberValue:
-    """A plain float literal."""
+    """Обычный литерал float."""
 
     value: float
 
 
 @dataclass(frozen=True)
 class ArrayValue:
-    """An array literal with nested values preserved."""
+    """Литерал массива с сохранением вложенных значений."""
 
     items: tuple = field(default_factory=tuple)
 
 
 @dataclass(frozen=True)
 class NameRef:
-    """A reference to a constant declared earlier."""
+    """Ссылка на константу, объявленную ранее."""
 
     name: str
 
 
 @dataclass(frozen=True)
 class ExpressionNode:
-    """An unevaluated prefix binary expression node."""
+    """Невычисленный узел префиксного бинарного выражения."""
 
     operator: str
     left: object
@@ -40,7 +40,7 @@ class ExpressionNode:
 
 @dataclass(frozen=True)
 class Declaration:
-    """A single ``NAME: value`` statement of the program."""
+    """Один оператор программы вида ``NAME: value``."""
 
     name: str
     value: object

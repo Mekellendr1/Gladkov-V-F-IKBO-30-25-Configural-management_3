@@ -1,9 +1,9 @@
-"""Transformer turning the Lark parse tree into program nodes.
+"""Трансформер, превращающий дерево разбора Lark в узлы программы.
 
-``transform_program`` converts a parsed tree into a list of
-Declaration objects: numbers become NumberValue, arrays become
-ArrayValue with nesting preserved, and constant expressions stay
-as ExpressionNode for the evaluator (no computation here).
+``transform_program`` преобразует разобранное дерево в список
+объектов Declaration: числа становятся NumberValue, массивы —
+ArrayValue с сохранением вложенности, а выражения констант
+остаются ExpressionNode для вычислителя (без вычислений здесь).
 """
 
 from lark import Token, Transformer, Tree
@@ -18,11 +18,12 @@ from src.ast_nodes import (
 
 
 def _unwrap_expr(value):
-    """Return the expression node carried by an operand slot.
+    """Возвращает узел выражения, хранящийся в слоте операнда.
 
-    A nested ``expr`` rule shares its name with the value alias, so
-    it may arrive wrapped in one or more intermediate trees; plain
-    values pass through unchanged.
+    Вложенное правило ``expr`` делит имя с псевдонимом значения,
+    поэтому может прийти обёрнутым в одно или несколько
+    промежуточных деревьев; обычные значения проходят без
+    изменений.
     """
     while isinstance(value, Tree) and len(value.children) == 1:
         value = value.children[0]
@@ -30,23 +31,23 @@ def _unwrap_expr(value):
 
 
 class ProgramTransformer(Transformer):
-    """Build declaration nodes from the parse tree."""
+    """Строит узлы объявлений из дерева разбора."""
 
     def number(self, items):
-        """Convert a NUMBER token into a float literal node."""
+        """Преобразует токен NUMBER в узел литерала float."""
         token = items[0]
         return NumberValue(float(str(token)))
 
     def ref(self, items):
-        """Convert a NAME operand token into a reference node."""
+        """Преобразует токен операнда NAME в узел ссылки."""
         return NameRef(str(items[0]))
 
     def array(self, items):
-        """Collect child values into an array node, keep nesting.
+        """Собирает дочерние значения в узел массива, сохраняя вложенность.
 
-        The alias of the value rule inside this rule is also named
-        ``array``, so a wrapper call arrives with a single child and
-        passes the inner node straight through.
+        Псевдоним правила значения внутри этого правила также
+        называется ``array``, поэтому вызов-обёртка приходит с
+        одним потомком и пропускает внутренний узел напрямую.
         """
         if len(items) == 1 and not isinstance(items[0], Token):
             return _unwrap_expr(items[0])
@@ -56,11 +57,11 @@ class ProgramTransformer(Transformer):
         return ArrayValue(values)
 
     def expr(self, items):
-        """Build an unevaluated binary expression node.
+        """Строит невычисленный узел бинарного выражения.
 
-        The value alias shares the ``expr`` name with the rule, so
-        this callback also runs for single-child wrapper nodes;
-        those just pass the inner node through.
+        Псевдоним значения делит имя ``expr`` с правилом, поэтому
+        этот обработчик также вызывается для узлов-обёрток с
+        одним потомком; они просто пропускают внутренний узел.
         """
         if len(items) == 1:
             return _unwrap_expr(items[0])
@@ -70,10 +71,10 @@ class ProgramTransformer(Transformer):
         return ExpressionNode(operator, left, right)
 
     def item(self, items):
-        """Pair a declared name with its value node.
+        """Связывает объявленное имя с узлом его значения.
 
-        The NAME token carries the source position of the
-        declaration so semantic errors can point at it.
+        Токен NAME несёт позицию объявления в исходнике, чтобы
+        семантические ошибки могли указывать на неё.
         """
         token = items[0]
         name = str(token)
@@ -81,18 +82,19 @@ class ProgramTransformer(Transformer):
         return Declaration(name, value, token.line, token.column)
 
     def start(self, items):
-        """Return the ordered list of declarations."""
+        """Возвращает упорядоченный список объявлений."""
         return list(items)
 
 
 def transform_program(tree: Tree):
-    """Transform a parse tree into a list of Declaration nodes.
+    """Преобразует дерево разбора в список узлов Declaration.
 
     Args:
-        tree: the Lark tree produced by ``parse_source``.
+        tree: дерево Lark, созданное ``parse_source``.
 
     Returns:
-        A list of Declaration objects in source order; expression
-        values remain unevaluated ExpressionNode instances.
+        Список объектов Declaration в порядке исходника; значения
+        выражений остаются невычисленными экземплярами
+        ExpressionNode.
     """
     return ProgramTransformer().transform(tree)

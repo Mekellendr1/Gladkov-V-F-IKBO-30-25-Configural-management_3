@@ -1,17 +1,17 @@
-"""Error types for the nb2toml transpiler.
+"""Типы ошибок транспилятора nb2toml.
 
-LanguageLevelError is raised for syntax and semantic problems in
-the source configuration language. It carries the position of the
-offending fragment so messages can point at line and column.
+LanguageLevelError возбуждается при синтаксических и семантических
+проблемах в исходном языке конфигураций. Он несёт позицию
+проблемного фрагмента, чтобы сообщения указывали строку и столбец.
 """
 
 
 class LanguageLevelError(Exception):
-    """Error in the source language with position information."""
+    """Ошибка в исходном языке с информацией о позиции."""
 
     def __init__(self, message: str, line: int, column: int,
                  snippet: str) -> None:
-        """Store the message and the position of the bad fragment."""
+        """Сохраняет сообщение и позицию проблемного фрагмента."""
         super().__init__(message)
         self.message = message
         self.line = line
@@ -19,7 +19,7 @@ class LanguageLevelError(Exception):
         self.snippet = snippet
 
     def format(self) -> str:
-        """Return a human-readable message with position and snippet."""
+        """Возвращает читаемое сообщение с позицией и фрагментом."""
         return (
             f"{self.message} "
             f"(line {self.line}, column {self.column}): "
