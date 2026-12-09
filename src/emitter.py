@@ -10,6 +10,7 @@ import tomli_w
 
 from src.ast_nodes import ArrayValue, Declaration, NumberValue
 
+
 def _plain_value(value):
     """Преобразует один узел вычисленного значения в данные Python.
 
@@ -30,6 +31,7 @@ def _plain_value(value):
     name = type(value).__name__
     raise TypeError(f"cannot emit unresolved value of type {name}")
 
+
 def to_document(declarations: list[Declaration]) -> dict:
     """Сопоставляет имена объявлений значениям в порядке исходника.
 
@@ -44,6 +46,7 @@ def to_document(declarations: list[Declaration]) -> dict:
     for decl in declarations:
         document[decl.name] = _plain_value(decl.value)
     return document
+
 
 def emit_toml(declarations: list[Declaration]) -> str:
     """Сериализует вычисленную программу в текст TOML.

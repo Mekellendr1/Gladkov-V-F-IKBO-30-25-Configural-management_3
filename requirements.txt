@@ -3,3 +3,5 @@ tomli-w==1.2.0
 pytest==9.2.0
 ruff==0.17.6
 pytest-cov==6.0.0
+flake8==7.5.0
+mypy==2.4.1

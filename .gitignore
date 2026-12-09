@@ -9,7 +9,11 @@ __pycache__/
 # Pytest and coverage caches
 .pytest_cache/
 .coverage
+.mypy_cache/
 htmlcov/
+
+# Linter caches
+.ruff_cache/
 
 # IDE settings
 .idea/

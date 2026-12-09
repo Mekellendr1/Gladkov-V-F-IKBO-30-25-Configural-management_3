@@ -21,3 +21,6 @@ max-complexity = 10
 pythonpath = ["."]
 testpaths = ["tests"]
 addopts = "-p no:cacheprovider"
+
+[tool.mypy]
+python_version = "3.11"
